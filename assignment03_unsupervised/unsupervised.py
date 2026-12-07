@@ -44,6 +44,7 @@ def squared_distances(X, centers):
     |x - c|^2 = |x|^2 - 2 x.c + |c|^2. Rounding can make the second way return a tiny negative
     number, so clip the result at 0 if you use it.
     """
+    # YOUR CODE HERE
     X = np.asarray(X, dtype=float)
     centers = np.asarray(centers, dtype=float)
     distances = (X * X).sum(axis=1)[:, None] + (centers * centers).sum(axis=1)
@@ -66,6 +67,7 @@ def assign_clusters(X, centers):
             sq_dist: np.ndarray of shape (n,), the squared distance from every row to its own
                 centre. Its sum is the inertia.
     """
+    # YOUR CODE HERE
     distances = squared_distances(X, centers)
     labels = distances.argmin(axis=1)
     return labels, distances[np.arange(len(X)), labels]
@@ -91,6 +93,7 @@ def update_centers(X, labels, n_clusters, sq_dist):
     On equal sq_dist the row with the smaller index comes first:
     np.argsort(-sq_dist, kind="stable") lists the rows from the farthest. Do not change X.
     """
+    # YOUR CODE HERE
     centers = np.empty((n_clusters, X.shape[1]))
     farthest = iter(np.argsort(-sq_dist, kind="stable"))
     for j in range(n_clusters):
@@ -138,6 +141,7 @@ def kmeans_plus_plus(X, n_clusters, rng):
         np.ndarray of shape (n_clusters, d): the chosen rows, in the order they were drawn, as a
         new array (a change of it must not change X).
     """
+    # YOUR CODE HERE
     centers = np.empty((n_clusters, X.shape[1]))
     index = rng.integers(len(X))
     nearest = np.full(len(X), np.inf)
@@ -222,6 +226,7 @@ class KMeans(ClusterMixin, TransformerMixin, BaseEstimator):
         Then make one more assignment step with the final centres: labels and inertia must
         belong to the centres you return.
         """
+        # YOUR CODE HERE
         threshold = self.tol * X.var(axis=0).mean()
         for iteration in range(1, self.max_iter + 1):
             labels, distances = assign_clusters(X, centers)
@@ -251,6 +256,7 @@ class KMeans(ClusterMixin, TransformerMixin, BaseEstimator):
             self, fitted.
         """
         X = self._check_input(X)
+        # YOUR CODE HERE
         rng = np.random.default_rng(self.random_state)
         runs = self.n_init if isinstance(self.init, str) else 1
         self.inertia_ = np.inf
@@ -323,6 +329,7 @@ def flip_signs(components):
     Returns:
         np.ndarray of shape (k, d), a new array: every row has its largest absolute entry > 0.
     """
+    # YOUR CODE HERE
     pivot = np.argmax(np.abs(components), axis=1)
     signs = np.where(components[np.arange(len(components)), pivot] < 0, -1, 1)
     return components * signs[:, None]
@@ -351,6 +358,7 @@ def power_iteration(A, n_iter, tol, rng):
 
     Use only products of A with vectors here: no np.linalg.eig, eigh or svd.
     """
+    # YOUR CODE HERE
     v = rng.normal(size=A.shape[0])
     v /= np.linalg.norm(v)
     for _ in range(n_iter):
@@ -441,6 +449,7 @@ class PCA(TransformerMixin, BaseEstimator):
             X_centered: np.ndarray of shape (n, d), the training rows minus mean_.
             n_components: int, the number of components k.
         """
+        # YOUR CODE HERE
         _, singular, directions = np.linalg.svd(X_centered, full_matrices=False)
         self.components_ = flip_signs(directions[:n_components])
         self.singular_values_ = singular[:n_components]
@@ -463,6 +472,7 @@ class PCA(TransformerMixin, BaseEstimator):
             X_centered: np.ndarray of shape (n, d), the training rows minus mean_.
             n_components: int, the number of components k.
         """
+        # YOUR CODE HERE
         covariance = X_centered.T @ X_centered / (len(X_centered) - 1)
         total = np.trace(covariance)
         rng = np.random.default_rng(self.random_state)
@@ -487,6 +497,7 @@ class PCA(TransformerMixin, BaseEstimator):
             np.ndarray of shape (m, k): (X - mean_) @ components_.T.
         """
         X = self._check_fitted_input(X, self.mean_.shape[0])
+        # YOUR CODE HERE
         return (X - self.mean_) @ self.components_.T
 
     def inverse_transform(self, Z):
@@ -501,6 +512,7 @@ class PCA(TransformerMixin, BaseEstimator):
             plane through mean_ spanned by the components.
         """
         Z = self._check_fitted_input(Z, self.n_components_)
+        # YOUR CODE HERE
         return Z @ self.components_ + self.mean_
 
     def _check_fitted_input(self, X, n_columns):
